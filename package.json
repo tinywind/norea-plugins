@@ -59,7 +59,7 @@
     "@emotion/styled": "^11.14.1",
     "@eslint/js": "^10.0.1",
     "@fontsource/roboto": "^5.2.10",
-    "@mui/icons-material": "^9.0.1",
+    "@mui/icons-material": "^9.6.0",
     "@mui/material": "^9.0.1",
     "@reduxjs/toolkit": "^2.15.0",
     "@types/node": "^26.6.6",
