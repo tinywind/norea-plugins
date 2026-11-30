@@ -13,9 +13,11 @@ Use Node.js 22.22.2+, 24.15.0+, or 26+ for the development toolchain. Run
 EPUB export runs in the browser host. It uses DOMPurify to remove executable
 chapter markup and style elements while keeping inline formatting, and uses
 Web Crypto for UUIDs. The EPUB regression tests inspect real ZIP output in jsdom.
-TypeScript remains on 6 because typescript-eslint 8.72.1 supports versions below
-6.1. Dependabot skips only the incompatible TypeScript 7 series; other updates
-and security checks remain enabled.
+
+Type checking and plugin compilation run TypeScript 7 through the
+`typescript-compiler` npm alias.
+typescript-eslint uses the TypeScript 6 JavaScript API through Microsoft's
+`@typescript/typescript6` compatibility package.
 
 ## Repository workflow
 
