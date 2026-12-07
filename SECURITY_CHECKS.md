@@ -14,8 +14,10 @@ DOMPurify uses that host's DOM. This exporter is not a DOM-less worker API.
 DOMPurify removes style elements while preserving inline styles; UUID generation
 uses `crypto.getRandomValues`, which is also available in ordinary HTTP contexts.
 
-Run `npm ci`, `npm run test:novel-identity`, `npm run test:epub`,
-`npm run typecheck`, `npm run lint`, `npm run build:full`, and `npm audit`.
+Run `npm ci`, `npm run verify:push` (or `npm run verify:full` to include
+manifest and compiled artifact checks), and `npm audit`. Individual checks
+(`npm run test:novel-identity`, `npm run test:epub`, `npm run typecheck`,
+`npm run lint`, and `npm run build:full`) also remain available.
 The existing lint warnings in fetch/storage helpers are outside this change.
 
 The manifest builder reads and writes the fixed local build output

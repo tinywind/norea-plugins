@@ -6,9 +6,11 @@ This repository starts from the upstream plugin repository shape, but it intenti
 
 ## Local verification
 
-Use Node.js 22.22.2+, 24.15.0+, or 26+ for the development toolchain. Run
-`npm ci`, `npm run test:novel-identity`, `npm run test:epub`,
-`npm run typecheck`, `npm run lint`, and `npm run build:full`.
+Use Node.js 22.22.2+, 24.15.0+, or 26+ for the development toolchain.
+
+- Fast push gate (used by `.githooks/pre-push`): `npm run verify:push` (alias `npm run verify-push`) runs plugin index sync, formatting, lint, typecheck, plugin compilation, and unit tests (`npm test`).
+- Full verification: `npm run verify:full` (aliases `npm run verify-full`, `npm run verify`) runs `verify:push` and then reuses the compiled plugin output to build the manifest and run `npm run verify:plugins`.
+- Individual checks remain available: `npm ci`, `npm run test:novel-identity`, `npm run test:epub`, `npm run test:contract`, `npm run typecheck`, `npm run lint`, and `npm run build:full`.
 
 EPUB export runs in the browser host. It uses DOMPurify to remove executable
 chapter markup and style elements while keeping inline formatting, and uses
@@ -210,17 +212,33 @@ This includes `npm run typecheck` before artifact compilation. Production
 compilation uses `noCheck` to emit standalone plugin files, so successful
 artifact generation alone does not verify TypeScript call contracts.
 
-After `npm run build:full`, verify the generated manifest and compiled plugin JavaScript:
+Run the fast pre-push gate (formatting, lint, typecheck, compilation, plugin
+index sync, and unit tests):
+
+```bash
+npm run verify:push
+```
+
+Run full verification including manifest generation and compiled plugin
+artifact checks (reusing the compiled output from `verify:push`):
+
+```bash
+npm run verify:full
+```
+
+After `npm run build:full`, you can also verify the generated manifest and
+compiled plugin JavaScript directly:
 
 ```bash
 npm run verify:plugins
 ```
 
-`.githooks/pre-push` runs local compilation and artifact verification only.
-Pushing version branch `0.2` triggers
+`.githooks/pre-push` runs `npm run verify:push` only. Pushing version branch
+`0.2` triggers
 [`.github/workflows/publish-plugins.yml`](./.github/workflows/publish-plugins.yml),
-which validates the exact commit and publishes compiled artifacts and manifests
-to `dist/0.2`.
+which runs `npm run verify:push` in `validate` and then builds, verifies
+(`verify:plugins`), and publishes compiled artifacts and manifests to
+`dist/0.2` in `publish`.
 
 The published manifest is expected at:
 

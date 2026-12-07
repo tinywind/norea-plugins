@@ -1,26 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createServer } from 'vite';
 import { sourceNovelId } from '../plugins/novelId.helper.ts';
 import { NovelStatus, isNovelStatus } from '../src/types/constants.ts';
+import { withPlugin } from './helpers/vite-ssr.mjs';
 
 const VALID_NOVEL_STATUSES = new Set(Object.values(NovelStatus));
-
-async function withPlugin(path, run) {
-  const server = await createServer({
-    appType: 'custom',
-    logLevel: 'silent',
-    server: { middlewareMode: true },
-  });
-  const originalFetch = globalThis.fetch;
-  try {
-    const { default: plugin } = await server.ssrLoadModule(path);
-    await run(plugin);
-  } finally {
-    globalThis.fetch = originalFetch;
-    await server.close();
-  }
-}
 
 function assertNovelIdentity(novel, expectedId) {
   assert.equal(novel.novelId, expectedId);

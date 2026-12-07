@@ -15,7 +15,10 @@ and publishes compiled plugin artifacts and manifests to `origin/dist/0.2` via
 `.github/workflows/publish-plugins.yml` (which runs
 `./scripts/publish-plugins.sh`).
 
-- `.githooks/pre-push` runs local verification only and must not publish
-  `dist/*` locally, avoiding race conditions with GitHub Actions.
+- `.githooks/pre-push` runs `npm run verify:push` (index sync, format, lint,
+  typecheck, compile, and fast unit tests) only and must not publish `dist/*`
+  locally, avoiding race conditions with GitHub Actions.
+- Run `npm run verify:full` (or `npm run verify`) locally when you also want
+  manifest generation and compiled artifact verification (`verify:plugins`).
 - Do not disable, bypass, or replace the `dist/<branch>` GitHub Actions publish
   workflow unless the user explicitly asks to change it.

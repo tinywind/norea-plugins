@@ -34,25 +34,9 @@ if [ "$saw_branch_push" = true ] && [ "$artifact_push_only" = true ]; then
   exit 0
 fi
 
-HOOK_DIR=$(dirname "$0")
-"$HOOK_DIR/pre-commit"
-
-rm -rf .dist .js total.svg
-node scripts/generate-plugin-index.js
-
-if ! git diff --exit-code -- plugins/index.ts; then
-  echo "plugins/index.ts is out of sync with the plugins directory."
-  echo "Run 'node scripts/generate-plugin-index.js' and commit the updated index."
+if ! command -v npm >/dev/null 2>&1; then
+  echo "npm is required for pre-push checks."
   exit 1
 fi
 
-npm run build:compile
-
-if [ -z "$current_branch" ]; then
-  echo "Cannot determine the source branch for artifact verification."
-  exit 1
-fi
-
-verification_branch="dist/$current_branch"
-BRANCH="$verification_branch" npm run build:manifest
-BRANCH="$verification_branch" npm run verify:plugins
+npm run verify:push

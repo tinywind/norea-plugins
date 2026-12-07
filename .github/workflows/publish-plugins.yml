@@ -67,20 +67,7 @@ jobs:
             "$NODE_IMAGE" \
             npm ci
 
-      - name: Verify generated plugin index
-        run: |
-          set -euo pipefail
-          docker run --rm --user "$(id -u):$(id -g)" \
-            -v "$GITHUB_WORKSPACE:/workspace" \
-            -v "$RUNNER_TEMP/container-home:/tmp/home" \
-            -w /workspace \
-            -e CI=true \
-            -e HOME=/tmp/home \
-            "$NODE_IMAGE" \
-            node scripts/generate-plugin-index.js
-          git diff --exit-code -- plugins/index.ts
-
-      - name: Run formatting, lint, typecheck, and compile checks
+      - name: Run push verification gate
         run: |
           set -euo pipefail
           docker run --rm --user "$(id -u):$(id -g)" \
@@ -91,28 +78,17 @@ jobs:
             -e CI=true \
             -e HOME=/tmp/home \
             -e npm_config_cache=/npm-cache \
+            -e GIT_CONFIG_COUNT=1 \
+            -e GIT_CONFIG_KEY_0=safe.directory \
+            -e GIT_CONFIG_VALUE_0='*' \
             "$NODE_IMAGE" \
-            npm run verify:commit
+            npm run verify:push
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --exit-code
+          git diff --cached --exit-code
 
-      - name: Run plugin and EPUB tests
-        run: |
-          set -euo pipefail
-          docker run --rm --user "$(id -u):$(id -g)" \
-            -v "$GITHUB_WORKSPACE:/workspace" \
-            -v "$RUNNER_TEMP/container-home:/tmp/home" \
-            -v "$RUNNER_TEMP/npm-cache:/npm-cache" \
-            -w /workspace \
-            -e CI=true \
-            -e HOME=/tmp/home \
-            -e npm_config_cache=/npm-cache \
-            "$NODE_IMAGE" \
-            bash -euo pipefail -c '
-              npm run test:novel-identity
-              npm run test:epub
-              npm run test:contract
-            '
-
-      - name: Verify manifest and compiled plugin artifacts
+      - name: Verify manifest and compiled plugin artifacts (non-publish refs)
+        if: steps.publication.outputs.publish != 'true'
         env:
           BASE_REF: ${{ github.base_ref }}
           REF_NAME: ${{ github.ref_name }}
@@ -120,7 +96,6 @@ jobs:
           set -euo pipefail
           target_branch="${BASE_REF:-$REF_NAME}"
           verification_branch="dist/${target_branch#dist/}"
-          rm -rf .dist .js total.svg
           docker run --rm --user "$(id -u):$(id -g)" \
             -v "$GITHUB_WORKSPACE:/workspace" \
             -v "$RUNNER_TEMP/container-home:/tmp/home" \
@@ -134,11 +109,7 @@ jobs:
             -e GIT_CONFIG_KEY_0=safe.directory \
             -e GIT_CONFIG_VALUE_0='*' \
             "$NODE_IMAGE" \
-            bash -euo pipefail -c '
-              npm run build:compile
-              npm run build:manifest
-              npm run verify:plugins
-            '
+            node scripts/verify-artifacts.js --reuse-compile
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git diff --exit-code
           git diff --cached --exit-code
