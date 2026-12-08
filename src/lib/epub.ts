@@ -27,12 +27,13 @@ type BinaryAttachment = {
 
 function sanitizeHtml(html: string): string {
   const template = document.createElement('template');
-  template.content.appendChild(
-    DOMPurify.sanitize(html, {
-      FORBID_TAGS: ['style'],
-      RETURN_DOM_FRAGMENT: true,
-    }),
-  );
+  const sanitized = DOMPurify.sanitize(html, {
+    FORBID_TAGS: ['style'],
+    RETURN_DOM_FRAGMENT: true,
+  });
+  if (sanitized) {
+    template.content.appendChild(sanitized);
+  }
   for (const image of template.content.querySelectorAll('img')) {
     if (!image.hasAttribute('alt')) image.setAttribute('alt', '');
   }
