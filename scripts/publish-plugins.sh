@@ -58,7 +58,7 @@ if [ -d "$repo_root/node_modules" ] && [ ! -e "$worktree/node_modules" ]; then
   ln -s "$repo_root/node_modules" "$worktree/node_modules"
 fi
 
-node_image="${NODE_IMAGE:-node:24-bookworm}"
+node_image="${NODE_IMAGE:-node:26-trixie-slim}"
 use_docker="${NOREA_PUBLISH_IN_DOCKER:-1}"
 
 if [ "$use_docker" = "1" ]; then
@@ -73,9 +73,6 @@ if [ "$use_docker" = "1" ]; then
     -e "CI=${CI:-}"
     -e "BRANCH=$dist"
     -e USER_CONTENT_BASE
-    -e GIT_CONFIG_COUNT=1
-    -e GIT_CONFIG_KEY_0=safe.directory
-    -e "GIT_CONFIG_VALUE_0=*"
   )
   if [ -n "${NPM_CACHE_DIR:-}" ]; then
     mkdir -p "$NPM_CACHE_DIR"

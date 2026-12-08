@@ -15,7 +15,7 @@ permissions:
 
 env:
   CI: "true"
-  NODE_IMAGE: node:24-bookworm
+  NODE_IMAGE: node:26-trixie-slim
 
 jobs:
   validate:
@@ -78,9 +78,6 @@ jobs:
             -e CI=true \
             -e HOME=/tmp/home \
             -e npm_config_cache=/npm-cache \
-            -e GIT_CONFIG_COUNT=1 \
-            -e GIT_CONFIG_KEY_0=safe.directory \
-            -e GIT_CONFIG_VALUE_0='*' \
             "$NODE_IMAGE" \
             npm run verify:push
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
@@ -105,9 +102,7 @@ jobs:
             -e HOME=/tmp/home \
             -e npm_config_cache=/npm-cache \
             -e BRANCH="$verification_branch" \
-            -e GIT_CONFIG_COUNT=1 \
-            -e GIT_CONFIG_KEY_0=safe.directory \
-            -e GIT_CONFIG_VALUE_0='*' \
+            -e USER_CONTENT_BASE="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${verification_branch}" \
             "$NODE_IMAGE" \
             node scripts/verify-artifacts.js --reuse-compile
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"

@@ -13,11 +13,18 @@ const DIST_DIR = '.dist';
 const COMPILED_PLUGIN_DIR = path.join('.js', 'plugins');
 const manifestPath = path.join(DIST_DIR, 'plugins.json');
 const minManifestPath = path.join(DIST_DIR, 'plugins.min.json');
-const sourceBranch = execSync('git branch --show-current').toString().trim();
-const artifactBranch = process.env.BRANCH || `dist/${sourceBranch}`;
-if (!sourceBranch && !process.env.BRANCH) {
-  throw new Error('BRANCH is required when verifying from a detached HEAD.');
+function resolveArtifactBranch() {
+  if (process.env.BRANCH) {
+    return process.env.BRANCH;
+  }
+  const sourceBranch = execSync('git branch --show-current').toString().trim();
+  if (!sourceBranch) {
+    throw new Error('BRANCH is required when verifying from a detached HEAD.');
+  }
+  return `dist/${sourceBranch}`;
 }
+
+const artifactBranch = resolveArtifactBranch();
 if (!artifactBranch.startsWith('dist/')) {
   throw new Error(`Artifact branch must start with dist/: ${artifactBranch}`);
 }
